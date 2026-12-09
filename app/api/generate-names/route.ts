@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const runtime = "nodejs";
 
 const PET_TYPES = ["dog", "cat", "other"] as const;
 const GENDERS = ["Male", "Female", "Neutral"] as const;
 const STYLES = ["Cute", "Royal", "Fantasy", "Japanese-inspired", "Strong", "Funny", "Elegant"] as const;
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT = Math.max(1, Number(process.env.GENERATION_RATE_LIMIT || 5));
+const LOCAL_RATE_WINDOW_MS = 10 * 60 * 1000;
+const LOCAL_RATE_LIMIT = Math.max(1, Number(process.env.GENERATION_RATE_LIMIT || 5));
+const EDGE_RATE_RETRY_SECONDS = 60;
 const VERIFICATION_TTL_MS = 3 * 60 * 1000;
 const VERIFIED_COOKIE = "pn_verified";
 const recentRequests = new Map<string, number[]>();
+
+type RateLimiter = { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 
 type PetName = { name: string; meaning: string };
 type TurnstileResponse = { success?: boolean; hostname?: string };
@@ -38,14 +42,39 @@ function hasVerifiedCookie(request: Request) {
   return signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
 }
 
-function checkRateLimit(ip: string) {
+/**
+ * Production uses the Workers Rate Limiting binding (see wrangler.jsonc), which is
+ * shared by every Worker isolate in a Cloudflare location. The in-memory window is
+ * only a fallback for `next dev`, where no Cloudflare bindings exist. The longer
+ * 10-minute window is enforced by the WAF rule in CLOUDFLARE_DEPLOYMENT.md.
+ */
+function edgeRateLimiter(): RateLimiter | null {
+  try {
+    const env = getCloudflareContext().env as unknown as { GENERATION_RATE_LIMITER?: RateLimiter };
+    return env.GENERATION_RATE_LIMITER ?? null;
+  } catch { return null; }
+}
+
+function checkLocalRateLimit(ip: string) {
   const now = Date.now();
-  const requests = (recentRequests.get(ip) || []).filter((at) => now - at < RATE_WINDOW_MS);
-  if (requests.length >= RATE_LIMIT) { recentRequests.set(ip, requests); return Math.ceil((RATE_WINDOW_MS - (now - requests[0])) / 1000); }
+  for (const [key, times] of recentRequests) if (now - times[times.length - 1] >= LOCAL_RATE_WINDOW_MS) recentRequests.delete(key);
+  const requests = (recentRequests.get(ip) || []).filter((at) => now - at < LOCAL_RATE_WINDOW_MS);
+  if (requests.length >= LOCAL_RATE_LIMIT) { recentRequests.set(ip, requests); return Math.ceil((LOCAL_RATE_WINDOW_MS - (now - requests[0])) / 1000); }
   requests.push(now);
   recentRequests.set(ip, requests);
-  if (recentRequests.size > 10_000) recentRequests.clear();
   return 0;
+}
+
+async function checkRateLimit(ip: string) {
+  const limiter = edgeRateLimiter();
+  if (!limiter) {
+    if (process.env.NODE_ENV === "production") console.warn("GENERATION_RATE_LIMITER binding is missing; using per-isolate fallback.");
+    return checkLocalRateLimit(ip);
+  }
+  try {
+    const { success } = await limiter.limit({ key: `generate:${ip}` });
+    return success ? 0 : EDGE_RATE_RETRY_SECONDS;
+  } catch { return checkLocalRateLimit(ip); }
 }
 
 async function verifyTurnstile(token: unknown, request: Request) {
@@ -82,7 +111,7 @@ export async function POST(request: Request) {
   const verifiedCookie = hasVerifiedCookie(request);
   const verifiedByTurnstile = !verifiedCookie && await verifyTurnstile(input.turnstileToken, request);
   if (!verifiedCookie && !verifiedByTurnstile) return json({ error: "Please complete the security check and try again." }, 403);
-  const retryAfter = checkRateLimit(clientIp(request));
+  const retryAfter = await checkRateLimit(clientIp(request));
   if (retryAfter) return json({ error: "Please wait a few minutes before creating more names." }, 429, { "Retry-After": String(retryAfter) });
 
   const controller = new AbortController();

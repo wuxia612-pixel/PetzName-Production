@@ -27,7 +27,7 @@ Create a Cloudflare WAF rate limiting rule before enabling traffic:
 - Requests: 5
 - Mitigation: Managed Challenge; block repeat offenders for 1 hour
 
-This rule is the production rate limit. The application also has a short-term in-process limit, but the WAF rule remains necessary because Workers can run across multiple instances.
+This rule enforces the 10-minute window. The Worker also uses the `GENERATION_RATE_LIMITER` Rate Limiting binding declared in `wrangler.jsonc` (3 requests per IP per minute, shared across isolates) as a burst limit. `GENERATION_RATE_LIMIT` only applies to the in-memory fallback used by `next dev`.
 
 ## Deploy
 

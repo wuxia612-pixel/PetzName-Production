@@ -1,21 +1,20 @@
 import Script from "next/script";
+import { adsenseClientId } from "@/lib/site";
 
 /**
- * Loads Google AdSense Auto ads only on editorial content pages. Interactive
- * generator, verification, empty, and error screens must never request ads.
- * Keeping this behind an environment variable lets local previews run without
- * requesting ads and prevents placeholder IDs from reaching users.
+ * Loads Google AdSense Auto ads on pages with substantial publisher content:
+ * the homepage (generator plus guides and FAQ) and the SEO name guides.
+ * Legal and contact pages intentionally do not render it.
+ * Set NEXT_PUBLIC_ADSENSE_CLIENT_ID to an empty string to disable ads locally.
  */
 export function AdSenseScript() {
-  const clientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID ?? "ca-pub-9252347925290370";
-
-  if (!clientId || !/^ca-pub-\d+$/.test(clientId)) return null;
+  if (!adsenseClientId) return null;
 
   return (
     <Script
       async
-      strategy="beforeInteractive"
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${clientId}`}
+      strategy="afterInteractive"
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClientId}`}
       crossOrigin="anonymous"
     />
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { StructuredData } from "@/components/seo/StructuredData";
-import { site } from "@/lib/site";
+import { adsenseClientId, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   description: site.description,
   keywords: ["AI pet name generator", "pet names with meaning", "dog name generator", "cat name generator", "unique pet names"],
   category: "pets",
+  ...(adsenseClientId ? { other: { "google-adsense-account": adsenseClientId } } : {}),
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
   openGraph: {

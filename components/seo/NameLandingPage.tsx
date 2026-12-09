@@ -5,16 +5,10 @@ import type { SeoPage } from "@/lib/seo-pages";
 import { absoluteUrl, site } from "@/lib/site";
 
 export function NameLandingPage({ page, relatedPages }: { page: SeoPage; relatedPages: SeoPage[] }) {
-  const faq = [
-    [
-      `How do I choose a good name from these ${page.eyebrow.toLowerCase()}?`,
-      "Pick a name you enjoy saying, that is easy to call, and that suits the personality you see every day. Try your favorites out loud with the people who share life with your pet.",
-    ],
-    [
-      "Can I get more personalized ideas?",
-      "Yes. The generator uses your pet details and story to suggest six fresh names, each with a short meaning.",
-    ],
-  ];
+  const faq = page.faq;
+  const allNames = page.groups.flatMap((group) => group.names);
+  const updated = new Date(site.contentUpdated);
+  const updatedLabel = updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   const schema = {
     "@context": "https://schema.org",
@@ -31,14 +25,15 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
         headline: page.title,
         description: page.description,
         mainEntityOfPage: absoluteUrl(`/${page.slug}`),
-        author: { "@type": "Organization", name: site.name },
+        dateModified: site.contentUpdated,
+        author: { "@type": "Organization", name: `${site.name} editorial team`, url: absoluteUrl("/about") },
         publisher: { "@type": "Organization", name: site.name },
       },
       {
         "@type": "ItemList",
-        name: page.listIntro,
-        numberOfItems: page.names.length,
-        itemListElement: page.names.map((idea, index) => ({
+        name: page.title,
+        numberOfItems: allNames.length,
+        itemListElement: allNames.map((idea, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: idea.name,
@@ -79,39 +74,39 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
       <main>
         <section className="seo-hero">
           <Container>
+            <nav className="seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/#name-guides">Name guides</a></nav>
             <p className="eyebrow">{page.eyebrow}</p>
             <h1>{page.title}</h1>
-            <p className="lead">{page.intro}</p>
+            {page.intro.map((paragraph) => <p className="lead" key={paragraph}>{paragraph}</p>)}
+            <p className="seo-byline">By the <a href="/about#editorial-standards">{site.name} editorial team</a> · Updated {updatedLabel}</p>
             <a className="button button--primary" href="/#generator">Generate personal pet names</a>
           </Container>
         </section>
 
-        <section className="section seo-examples">
+        <section className="section seo-examples" aria-labelledby="name-ideas">
           <Container>
             <SectionHeading
-              eyebrow="NAME LIST"
-              title={page.listIntro}
-              lead="Browse the list, notice the names that feel natural, then turn your favorite direction into something personal."
+              eyebrow="NAME IDEAS"
+              title={`${allNames.length} hand-picked ideas in ${page.groups.length} themes.`}
+              lead="Every name below was chosen for this guide, with a note on where it comes from or why it fits."
             />
-            <ol className="seo-name-list">
-              {page.names.map((idea) => (
-                <li className="seo-name-item" key={idea.name}>
-                  <h2>{idea.name}</h2>
-                  <p><strong>Meaning:</strong> {idea.meaning}</p>
-                </li>
-              ))}
-            </ol>
-          </Container>
-        </section>
-
-        <section className="section seo-convert">
-          <Container>
-            <div className="seo-convert-card">
-              <p className="eyebrow">PERSONALIZE IT</p>
-              <h2>{page.ctaTitle}</h2>
-              <p className="lead">A list is a great starting point. Our AI pet name generator turns your pet's type, personality, naming style, and story into six personalized names with meaning.</p>
-              <a className="button button--primary" href="/#generator">Generate pet names <span aria-hidden="true">-&gt;</span></a>
-            </div>
+            <nav className="seo-toc" id="name-ideas" aria-label="Name themes on this page">
+              {page.groups.map((group, index) => <a key={group.title} href={`#theme-${index + 1}`}>{group.title}</a>)}
+            </nav>
+            {page.groups.map((group, index) => (
+              <section className="seo-group" id={`theme-${index + 1}`} key={group.title} aria-labelledby={`theme-${index + 1}-title`}>
+                <h2 id={`theme-${index + 1}-title`}>{group.title}</h2>
+                <p className="seo-group-intro">{group.intro}</p>
+                <ol className="seo-name-list">
+                  {group.names.map((idea) => (
+                    <li className="seo-name-item" key={idea.name}>
+                      <h3>{idea.name}</h3>
+                      <p>{idea.meaning}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </Container>
         </section>
 
@@ -119,18 +114,29 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
           <Container className="content-grid">
             <div>
               <p className="eyebrow">HOW TO CHOOSE</p>
-              <h2>A name your pet and family can grow into.</h2>
+              <h2>Advice for choosing {page.label.toLowerCase()}.</h2>
             </div>
             <div className="info-list">
               {page.tips.map((tip, index) => (
-                <article className="info-row" key={tip}>
+                <article className="info-row" key={tip.title}>
                   <span>0{index + 1}</span>
                   <div>
-                    <strong>{tip}</strong>
-                    <p>Keep the names that make you smile; the best one often feels natural from the first call.</p>
+                    <strong>{tip.title}</strong>
+                    <p>{tip.body}</p>
                   </div>
                 </article>
               ))}
+            </div>
+          </Container>
+        </section>
+
+        <section className="section seo-convert">
+          <Container>
+            <div className="seo-convert-card">
+              <p className="eyebrow">PERSONALIZE IT</p>
+              <h2>Still searching for the one?</h2>
+              <p className="lead">Our AI pet name generator turns your pet&apos;s type, personality, naming style, and story into six personalized names, each with a meaning.</p>
+              <a className="button button--primary" href="/#generator">Generate pet names <span aria-hidden="true">-&gt;</span></a>
             </div>
           </Container>
         </section>
@@ -141,8 +147,8 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
             <nav className="seo-link-grid" aria-label="Related pet naming pages">
               {relatedPages.map((related) => (
                 <a key={related.slug} href={`/${related.slug}`}>
-                  <strong>{related.title}</strong>
-                  <span>Explore ideas and inspiration</span>
+                  <strong>{related.label}</strong>
+                  <span>{related.summary}</span>
                 </a>
               ))}
             </nav>
@@ -153,7 +159,7 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
           <Container>
             <div className="faq-title">
               <p className="eyebrow">QUESTIONS, ANSWERED</p>
-              <h2>Generating the right pet name should feel simple.</h2>
+              <h2>Common questions about {page.label.toLowerCase()}.</h2>
             </div>
             <div className="faq-list">
               {faq.map(([question, answer], index) => (

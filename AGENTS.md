@@ -13,7 +13,8 @@
 - `components/ui/`：无业务语义的基础组件（Button、Chip、Card、Container、SectionHeading）。
 - `components/landing/`：首页业务组件与生成器状态。
 - `components/seo/NameLandingPage.tsx`：可复用的 SEO 专题页面模板。
-- `lib/seo-pages.ts`：SEO 页面内容、关键词主题及内链关系的唯一数据源。
+- `lib/seo-pages.ts`：SEO 页面索引、分类、内链校验及已下线页面的 301 映射（`retiredSeoSlugs`）。
+- `lib/seo-content/`：按 dogs / cats / styles 分文件手写的专题内容（分组名字、含义、建议、FAQ）。
 - `public/`：从原型复用的静态品牌资源。
 - `temp/`：原生 HTML、品牌规范和原始素材，仅作迁移参考。
 
@@ -33,5 +34,6 @@
 - 修改响应布局时同时验证 1180px、920px 和 560px 三个边界。
 - `/design-system` 仅用于本地开发验证，生产环境必须返回 404。
 - `temp/landing.html` 是像素还原的参考基准；产品实现以 React/Next.js 组件为唯一运行来源。
-- 新增 SEO 页面时优先在 `lib/seo-pages.ts` 增加一条有独立搜索意图、示例名称和相关推荐的内容配置；不得复制路由或模板。
+- 新增 SEO 页面时在 `lib/seo-content/` 对应文件增加一条独立配置，所有页面只通过 `app/[slug]/page.tsx` 渲染；不得为单个专题新建路由目录或复制模板。
+- 每个名字的含义必须针对该专题单独撰写并核实来源，禁止共享名字库或模板化含义（AdSense 曾因低价值内容拒审）。主题重叠的页面应合并，并在 `retiredSeoSlugs` 中加 301。
 - 扩展到数百个 SEO 页面时，保持每个主题有真实且不同的内容价值，避免仅替换关键词的薄内容页面。
