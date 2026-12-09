@@ -1,11 +1,13 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AdSenseScript } from "@/components/ads/AdSenseScript";
-import type { SeoPage } from "@/lib/seo-pages";
+import { generatorDefaults, type SeoPage } from "@/lib/seo-pages";
+import { GuideGenerator } from "@/components/landing/GuideGenerator";
 import { absoluteUrl, site } from "@/lib/site";
 
 export function NameLandingPage({ page, relatedPages }: { page: SeoPage; relatedPages: SeoPage[] }) {
   const faq = page.faq;
+  const defaults = generatorDefaults(page);
   const allNames = page.groups.flatMap((group) => group.names);
   const updated = new Date(site.contentUpdated);
   const updatedLabel = updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -62,7 +64,7 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
             PetzName
           </a>
           <nav aria-label="Primary navigation">
-            <a href="/#generator">Generate names</a>
+            <a href="#generator">Generate names</a>
             <a href="/dog-names">Dog names</a>
             <a href="/cat-names">Cat names</a>
             <a className="nav-info-link" href="/about">About</a>
@@ -79,7 +81,7 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
             <h1>{page.title}</h1>
             {page.intro.map((paragraph) => <p className="lead" key={paragraph}>{paragraph}</p>)}
             <p className="seo-byline">By the <a href="/about#editorial-standards">{site.name} editorial team</a> · Updated {updatedLabel}</p>
-            <a className="button button--primary" href="/#generator">Generate personal pet names</a>
+            <a className="button button--primary" href="#generator">Generate personal pet names</a>
           </Container>
         </section>
 
@@ -130,14 +132,14 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
           </Container>
         </section>
 
-        <section className="section seo-convert">
+        <section className="section seo-convert" aria-labelledby="personalize-title">
           <Container>
             <div className="seo-convert-card">
               <p className="eyebrow">PERSONALIZE IT</p>
-              <h2>Still searching for the one?</h2>
-              <p className="lead">Our AI pet name generator turns your pet&apos;s type, personality, naming style, and story into six personalized names, each with a meaning.</p>
-              <a className="button button--primary" href="/#generator">Generate pet names <span aria-hidden="true">-&gt;</span></a>
+              <h2 id="personalize-title">Still searching for the one?</h2>
+              <p className="lead">Tell the generator about your pet and get six personalized names, each with a meaning. Save your favourites and share them for a family vote.</p>
             </div>
+            <GuideGenerator initialPet={defaults.pet} initialStyles={defaults.styles} />
           </Container>
         </section>
 
@@ -176,7 +178,7 @@ export function NameLandingPage({ page, relatedPages }: { page: SeoPage; related
           <Container>
             <h2>There is a name waiting in your story together.</h2>
             <p className="lead">Tell us a little about your companion and generate six personalized names with meaning.</p>
-            <a className="button button--primary" href="/#generator">Generate pet names</a>
+            <a className="button button--primary" href="#generator">Generate pet names</a>
           </Container>
         </section>
       </main>

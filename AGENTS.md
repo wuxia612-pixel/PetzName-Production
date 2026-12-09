@@ -37,3 +37,25 @@
 - 新增 SEO 页面时在 `lib/seo-content/` 对应文件增加一条独立配置，所有页面只通过 `app/[slug]/page.tsx` 渲染；不得为单个专题新建路由目录或复制模板。
 - 每个名字的含义必须针对该专题单独撰写并核实来源，禁止共享名字库或模板化含义（AdSense 曾因低价值内容拒审）。主题重叠的页面应合并，并在 `retiredSeoSlugs` 中加 301。
 - 扩展到数百个 SEO 页面时，保持每个主题有真实且不同的内容价值，避免仅替换关键词的薄内容页面。
+- 季节性内容（Festive 风格、首页节日入口、圣诞装饰）统一由 `lib/generator-options.ts` 的 `isFestiveSeason` 控制（12 月 1 日至 1 月 6 日，按访客本地时间），在客户端挂载后判断，不依赖重新部署；调整日期只改这一处。
+- 收藏候选名只存在访客浏览器的 localStorage；分享链接把名字放在 URL 的 `#` 片段里，服务端不存储。
+
+- 真实动物照片的透明 PNG 原图放在 `assets/pets/`（不部署）。新增或替换后运行 `npm run images:pets`，脚本会裁掉透明边并在 `public/images/pets/` 输出多尺寸 WebP。新图要先在 `scripts/build-pet-images.mjs` 加一条配方，再把脚本打印的宽高比填进 `lib/pet-images.ts`。页面统一用 `components/landing/PetPhoto.tsx` 渲染，不要直接引用原图。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

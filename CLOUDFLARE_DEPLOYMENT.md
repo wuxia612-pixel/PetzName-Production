@@ -11,7 +11,7 @@ The only public value is `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Configure it as a Clo
 
 - `TURNSTILE_ALLOWED_HOSTNAMES=petzname.com,www.petzname.com`
 - `ALLOWED_ORIGINS=https://petzname.com,https://www.petzname.com`
-- `GENERATION_RATE_LIMIT=5`
+- `GENERATION_RATE_LIMIT=12`
 - `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` (see Web Analytics below)
 
 ## Turnstile
@@ -25,10 +25,10 @@ Create a Cloudflare WAF rate limiting rule before enabling traffic:
 - Expression: `(http.request.uri.path eq "/api/generate-names" and http.request.method eq "POST")`
 - Characteristics: IP
 - Period: 10 minutes
-- Requests: 5
+- Requests: 12
 - Mitigation: Managed Challenge; block repeat offenders for 1 hour
 
-This rule enforces the 10-minute window. The Worker also uses the `GENERATION_RATE_LIMITER` Rate Limiting binding declared in `wrangler.jsonc` (3 requests per IP per minute, shared across isolates) as a burst limit. `GENERATION_RATE_LIMIT` only applies to the in-memory fallback used by `next dev`.
+This rule enforces the 10-minute window. Each request is one naming round (two model calls: a brainstorm and a streamed selection); 12 rounds per 10 minutes leaves room for several feedback rounds while still stopping abuse. If you created the rule earlier with 5 requests, raise it to 12. The Worker also uses the `GENERATION_RATE_LIMITER` Rate Limiting binding declared in `wrangler.jsonc` (4 requests per IP per minute, shared across isolates) as a burst limit. `GENERATION_RATE_LIMIT` only applies to the in-memory fallback used by `next dev`.
 
 ## Deploy
 
@@ -100,3 +100,7 @@ After each content deploy:
 1. Google Search Console: verify `petzname.com` as a Domain property (DNS TXT record), submit `https://petzname.com/sitemap.xml`, and use URL Inspection > Request indexing for the homepage and the main guides (`/dog-names`, `/cat-names`, `/puppy-names`, `/black-cat-names`).
 2. Bing Webmaster Tools: import the site from Search Console and submit the same sitemap.
 3. Review Pages (indexing) and Performance weekly. Request an AdSense review only after the new guides are indexed and Web Analytics shows a few weeks of steady human traffic.
+
+## Testing the generator without DeepSeek
+
+`DEEPSEEK_API_URL` overrides the chat completions endpoint. Point it at a local mock server to exercise the two-stage, streamed flow without spending tokens. Never set it in production.

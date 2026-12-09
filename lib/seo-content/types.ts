@@ -8,7 +8,7 @@ export type SeoNameGroup = {
 
 export type SeoTip = { title: string; body: string };
 
-export type SeoCategory = "dogs" | "cats" | "styles";
+export type SeoCategory = "dogs" | "cats" | "other" | "styles";
 
 /**
  * One SEO name guide. Every field is written for that topic only: no shared

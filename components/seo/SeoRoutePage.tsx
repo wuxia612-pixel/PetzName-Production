@@ -19,7 +19,6 @@ export function createSeoPageMetadata(slug: string): Metadata {
       url: canonical,
       type: "article",
       modifiedTime: site.contentUpdated,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: page.title }],
     },
     twitter: {
       card: "summary_large_image",
