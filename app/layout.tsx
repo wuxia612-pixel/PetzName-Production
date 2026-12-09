@@ -7,10 +7,16 @@ import { adsenseClientId, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  // Golden retriever puppy face (scripts/build-pet-images.mjs). Search engines use the
+  // 48px-multiple icons; the ICO also answers browsers that request /favicon.ico directly.
   icons: {
-    icon: [{ url: "/paw.svg", type: "image/svg+xml" }],
-    shortcut: ["/paw.svg"],
-    apple: [{ url: "/paw.svg" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   title: {
     default: "PetzName | AI Pet Name Generator",

@@ -40,7 +40,7 @@
 - 季节性内容（Festive 风格、首页节日入口、圣诞装饰）统一由 `lib/generator-options.ts` 的 `isFestiveSeason` 控制（12 月 1 日至 1 月 6 日，按访客本地时间），在客户端挂载后判断，不依赖重新部署；调整日期只改这一处。
 - 收藏候选名只存在访客浏览器的 localStorage；分享链接把名字放在 URL 的 `#` 片段里，服务端不存储。
 
-- 真实动物照片的透明 PNG 原图放在 `assets/pets/`（不部署）。新增或替换后运行 `npm run images:pets`，脚本会裁掉透明边并在 `public/images/pets/` 输出多尺寸 WebP。新图要先在 `scripts/build-pet-images.mjs` 加一条配方，再把脚本打印的宽高比填进 `lib/pet-images.ts`。页面统一用 `components/landing/PetPhoto.tsx` 渲染，不要直接引用原图。
+- 真实动物照片的透明 PNG 原图放在 `assets/pets/`（不部署）。新增或替换后运行 `npm run images:pets`，脚本会裁掉透明边并在 `public/images/pets/` 输出多尺寸 WebP。新图要先在 `scripts/build-pet-images.mjs` 加一条配方，再把脚本打印的宽高比填进 `lib/pet-images.ts`。页面统一用 `components/landing/PetPhoto.tsx` 渲染，不要直接引用原图。同一脚本还会从 `avatar-dog.png` 裁出小金毛的脸，生成网站图标（`favicon.ico`、`icon-192/512.png`、`apple-touch-icon.png`）和左上角品牌标识（`brand-dog-*.webp`）。
 
 <!-- BEGIN:nextjs-agent-rules -->
 
