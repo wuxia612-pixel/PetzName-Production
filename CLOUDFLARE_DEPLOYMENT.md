@@ -12,6 +12,7 @@ The only public value is `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Configure it as a Clo
 - `TURNSTILE_ALLOWED_HOSTNAMES=petzname.com,www.petzname.com`
 - `ALLOWED_ORIGINS=https://petzname.com,https://www.petzname.com`
 - `GENERATION_RATE_LIMIT=5`
+- `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` (see Web Analytics below)
 
 ## Turnstile
 
@@ -36,3 +37,66 @@ This rule enforces the 10-minute window. The Worker also uses the `GENERATION_RA
 3. Run `npm run preview` to test the Workers runtime locally.
 4. Run `npm run deploy`, then attach `petzname.com` and `www.petzname.com` as custom domains.
 5. Verify one successful generation and confirm requests without a valid Turnstile token return `403`.
+
+## Web Analytics (real visitors)
+
+Zone analytics (Analytics & Logs > Traffic) counts every request, including scanners and bots. Use Web Analytics for human page views.
+
+1. Go to Analytics & Logs > Web Analytics > Add a site, enter `petzname.com`, and choose the manual JavaScript snippet (the site is served by a Worker, so do not also enable automatic injection, or visits are counted twice).
+2. Copy the `token` value from the snippet (32 hex characters) and set it as the build variable `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`.
+3. Redeploy. `components/analytics/WebAnalytics.tsx` loads the beacon on every page only when the token is set. The privacy policy already describes it.
+
+## Bot and scanner protection
+
+Traffic review (Nov–Dec 2026): about two thirds of requests returned 4xx, mostly scanners probing `/.env*`, `/.aws/credentials`, `/secrets.json`, and non-standard ports. Bot traffic on ad pages can be treated as invalid traffic by AdSense, so set these up before ads go live.
+
+Create these under Security > WAF > Custom rules (the free plan allows five), in this order:
+
+1. **Block secret and CMS probes** — Action: Block
+   ```
+   (http.request.uri.path contains "/.env") or (http.request.uri.path contains "/.git") or (http.request.uri.path contains "/.aws") or (http.request.uri.path contains "secrets") or (http.request.uri.path contains "/wp-") or (http.request.uri.path contains "phpmyadmin") or (ends_with(http.request.uri.path, ".php"))
+   ```
+2. **Block non-standard ports** — Action: Block
+   ```
+   not (cf.edge.server_port in {80 443})
+   ```
+3. **Challenge scripted clients** — Action: Managed Challenge
+   ```
+   not cf.client.bot and ((http.user_agent eq "") or (ends_with(http.user_agent, "AppleWebKit/537.36")) or (http.user_agent contains "curl/") or (http.user_agent contains "python-requests") or (http.user_agent contains "Go-http-client"))
+   ```
+   The `AppleWebKit/537.36` ending matches the truncated user agent that made about 14.5k requests; real browsers append `Chrome/...` or `Safari/...` after it. `not cf.client.bot` keeps Googlebot, Bingbot and the AdSense crawler (Mediapartners-Google) unaffected.
+4. **Block known scanner ranges** — Action: Block
+   ```
+   ip.src in {195.178.110.0/24}
+   ```
+   Add ranges only after confirming them in Security > Events. Do not block whole cloud provider ranges such as `34.0.0.0/8`; challenge them instead if needed.
+
+Also:
+
+- Turn on **Security > Bots > Bot Fight Mode**.
+- Keep the WAF rate limiting rule for `/api/generate-names` described above.
+- After a week, check Security > Events and Analytics: the 4xx share should fall sharply. Adjust rules if a legitimate path is ever blocked.
+
+## Canonical host and HTTPS
+
+1. SSL/TLS > Edge Certificates: turn on **Always Use HTTPS**.
+2. Rules > Redirect Rules > Create rule, "www to apex":
+   - When: `http.host eq "www.petzname.com"`
+   - Then: Dynamic redirect to `concat("https://petzname.com", http.request.uri.path)`, status `301`, preserve query string.
+
+Both run at the edge, so redirects no longer invoke the Worker. Keep `www.petzname.com` attached and proxied so the rule can fire.
+
+## Investigating 5xx responses
+
+Workers & Pages > `petzname` > Logs (Observability). Filter by status code 500 and above and group by path:
+
+- `/api/generate-names` returning `502` or `504` means DeepSeek failed or timed out; `503` means a secret is missing.
+- Any other path returning 5xx is an application error; open the log entry for the stack trace.
+
+## Search engines
+
+After each content deploy:
+
+1. Google Search Console: verify `petzname.com` as a Domain property (DNS TXT record), submit `https://petzname.com/sitemap.xml`, and use URL Inspection > Request indexing for the homepage and the main guides (`/dog-names`, `/cat-names`, `/puppy-names`, `/black-cat-names`).
+2. Bing Webmaster Tools: import the site from Search Console and submit the same sitemap.
+3. Review Pages (indexing) and Performance weekly. Request an AdSense review only after the new guides are indexed and Web Analytics shows a few weeks of steady human traffic.
