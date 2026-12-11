@@ -480,7 +480,7 @@ export const dogTopics: SeoTopic[] = [
         ["Ivory", "A creamy white colour. Elegant for cream-coated dogs."],
         ["Opal", "A milky gem that flashes with colours."],
         ["Lily", "A white flower associated with purity."],
-        ["Bianca", "Italian for \"white\"."],
+        ["Bianca", "Italian for \"white\"; in The Taming of the Shrew she is the gentle, much-courted younger sister."],
         ["Alba", "Latin for \"dawn\" or \"white\"; also the Gaelic name for Scotland."],
         ["Magnolia", "A creamy white flowering tree."],
         ["Blanc", "French for \"white\". Simple and chic."],
@@ -527,7 +527,7 @@ export const dogTopics: SeoTopic[] = [
         ["Toffee", "Golden-brown caramelised sugar."],
         ["Caramel", "A soft, golden-brown sweet."],
         ["Ginger", "For reddish-brown coats."],
-        ["Saffron", "A precious golden spice."],
+        ["Saffron", "The costliest spice by weight, hand-picked threads from crocus flowers. Fits a warm golden-brown coat."],
         ["Clove", "A small, dark, aromatic spice. Short and unusual."],
       ]),
       group("Woodland browns", "Earthy names drawn from trees and forest floors.", [
@@ -572,7 +572,7 @@ export const dogTopics: SeoTopic[] = [
         ["Butterscotch", "A golden sweet. Butters for short."],
         ["Marigold", "A bright orange-gold flower."],
         ["Nugget", "A small piece of gold."],
-        ["Saffron", "A precious golden spice."],
+        ["Saffron", "Its red threads turn rice and bread golden yellow, much like a retriever's coat."],
         ["Brass", "A golden metal with a confident sound."],
       ]),
       group("Sunny temperaments", "Golden Retrievers are famous for their joyful personality.", [
