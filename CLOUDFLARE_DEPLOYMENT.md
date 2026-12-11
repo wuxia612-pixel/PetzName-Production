@@ -69,7 +69,22 @@ Create these under Security > WAF > Custom rules (the free plan allows five), in
    ```
    ip.src in {195.178.110.0/24}
    ```
-   Add ranges only after confirming them in Security > Events. Do not block whole cloud provider ranges such as `34.0.0.0/8`; challenge them instead if needed.
+   Add ranges only after confirming them in Security > Events. Do not block whole cloud provider ranges such as `34.0.0.0/8`; challenge them instead with rule 5.
+5. **Challenge datacenter traffic** — Action: Managed Challenge
+   ```
+   (ip.src.asnum in {16509 14618 8075 396982 14061 24940 16276 63949 20473 31898 45102 37963 132203}) and not cf.client.bot
+   ```
+   These are the main cloud and hosting networks: AWS (16509, 14618), Microsoft Azure (8075), Google Cloud (396982), DigitalOcean (14061), Hetzner (24940), OVH (16276), Linode/Akamai (63949), Vultr (20473), Oracle Cloud (31898), Alibaba Cloud (45102, 37963) and Tencent Cloud (132203). Google's main network (15169) is left out on purpose because Googlebot and the AdSense crawler come from it, and `not cf.client.bot` lets every Cloudflare-verified crawler through.
+   Use Managed Challenge, never Block: many real visitors (and the site owner) browse through VPNs and proxies hosted in these networks. A person passes the challenge once in the browser; scripts and headless scrapers usually do not. If visitors report frequent challenge pages, remove the ASN that triggers them (Security > Events shows it).
+
+### AI crawlers
+
+`app/robots.ts` refuses AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, Bytespider, Meta-ExternalAgent, Amazonbot and others) and keeps AI search and answer bots allowed, because those can cite the name guides and send visitors. robots.txt is only honoured by well-behaved crawlers, so enforce the same choice at the edge:
+
+- Open **AI Crawl Control** (called AI Audit, or the "Block AI bots" switch under Security > Settings, in some dashboard versions).
+- Set the training crawlers above to **Block**.
+- Leave OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-User allowed, unless AI search traffic is not wanted.
+- Never block Googlebot, Bingbot or Mediapartners-Google: search ranking and AdSense depend on them.
 
 Also:
 
